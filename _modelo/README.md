@@ -33,7 +33,7 @@ cargo run --example 01_<nome>
 
 A saída deve mostrar: <o que o espectador vê>.
 
-<Para um erro de compilação: "O código de `tests/ui/01_<nome>.rs` não compila, e o erro esperado está em `tests/ui/01_<nome>.stderr`. A versão corrigida:" seguido do comando acima.>
+<Para um erro de compilação, antes do comando acima: "O código de `tests/ui/01_<nome>.rs` não compila. Para ver o erro:", o bloco com `rustc --edition 2024 tests/ui/01_<nome>.rs`, "O erro esperado está em `tests/ui/01_<nome>.stderr`:", o bloco `text` com o `.stderr` inteiro, copiado dele, e "Depois dele, o `rustc` imprime `error: aborting due to 1 previous error` e a dica do `rustc --explain`. A versão corrigida:".>
 
 ## Derrubar
 

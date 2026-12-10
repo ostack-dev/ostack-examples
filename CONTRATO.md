@@ -50,4 +50,7 @@ Quando a peça mostra um código que **não compila** (um erro do borrow checker
 
   O `trybuild` entra em `[dev-dependencies]`, então a seção **Verificar** (`cargo test`) já roda esse teste.
 - A mensagem do compilador muda entre versões do Rust. Por isso o `rust-toolchain.toml` é obrigatório aqui. Ao subir a versão do toolchain, gere de novo os `.stderr` com `TRYBUILD=overwrite cargo test` e revise o diff: o texto que aparece no vídeo é o do `.stderr`.
-- Na seção **Demonstrações** do README, o erro aparece apontando para o `.stderr`, e logo depois vem o comando do par corrigido.
+- Na seção **Demonstrações** do README, cada erro traz, nesta ordem:
+  1. **O comando que reproduz o erro**, rodado de dentro da pasta: `rustc --edition 2024 tests/ui/NN_<nome>.rs`. É o comando que a Tela automatizada grava.
+  2. **A saída esperada inteira**, copiada do `.stderr` (não escrita à mão), com todas as marcações. Só a primeira linha do erro não basta: o roteiro aponta as marcações, e quem assiste compara com o próprio terminal. Depois dela, o `rustc` imprime `error: aborting due to 1 previous error` e a dica do `rustc --explain`; o README avisa disso.
+  3. O comando do par corrigido (`cargo run --example NN_<nome>`) e a saída dele.
