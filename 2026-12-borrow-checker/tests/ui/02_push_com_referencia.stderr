@@ -1,0 +1,9 @@
+error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+ --> tests/ui/02_push_com_referencia.rs:5:5
+  |
+4 |     let primeiro = &v[0];
+  |                     - immutable borrow occurs here
+5 |     v.push(4);
+  |     ^^^^^^^^^ mutable borrow occurs here
+6 |     println!("primeiro: {primeiro}");
+  |                          -------- immutable borrow later used here

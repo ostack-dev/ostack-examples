@@ -1,0 +1,21 @@
+error[E0382]: borrow of moved value: `nome`
+ --> tests/ui/01_uso_depois_do_move.rs:9:38
+  |
+7 |     let nome = String::from("Ana");
+  |         ---- move occurs because `nome` has type `String`, which does not implement the `Copy` trait
+8 |     greet(nome);
+  |           ---- value moved here
+9 |     println!("{nome} tem {} letras", nome.len());
+  |                                      ^^^^ value borrowed here after move
+  |
+note: consider changing this parameter type in function `greet` to borrow instead if owning the value isn't necessary
+ --> tests/ui/01_uso_depois_do_move.rs:2:16
+  |
+2 | fn greet(name: String) {
+  |    -----       ^^^^^^ this parameter takes ownership of the value
+  |    |
+  |    in this function
+help: consider cloning the value if the performance cost is acceptable
+  |
+8 |     greet(nome.clone());
+  |               ++++++++

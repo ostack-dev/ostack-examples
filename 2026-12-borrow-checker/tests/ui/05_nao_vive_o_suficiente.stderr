@@ -1,0 +1,11 @@
+error[E0597]: `x` does not live long enough
+ --> tests/ui/05_nao_vive_o_suficiente.rs:6:13
+  |
+5 |         let x = 5;
+  |             - binding `x` declared here
+6 |         r = &x;
+  |             ^^ borrowed value does not live long enough
+7 |     }
+  |     - `x` dropped here while still borrowed
+8 |     println!("r: {r}");
+  |                   - borrow later used here

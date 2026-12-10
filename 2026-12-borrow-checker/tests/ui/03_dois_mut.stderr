@@ -1,0 +1,9 @@
+error[E0499]: cannot borrow `s` as mutable more than once at a time
+ --> tests/ui/03_dois_mut.rs:5:14
+  |
+4 |     let r1 = &mut s;
+  |              ------ first mutable borrow occurs here
+5 |     let r2 = &mut s;
+  |              ^^^^^^ second mutable borrow occurs here
+6 |     r1.push_str(", mundo");
+  |     -- first borrow later used here
