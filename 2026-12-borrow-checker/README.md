@@ -30,11 +30,47 @@ O `cargo test` roda o `tests/ui.rs`, que usa o `trybuild` para conferir que cada
 
 ### 01: uso depois do move (E0382)
 
-O código de `tests/ui/01_uso_depois_do_move.rs` não compila: `greet` recebe a `String` por valor, e `nome` é usado depois de mudar de dono. O erro esperado está em `tests/ui/01_uso_depois_do_move.stderr` e começa com:
+O código de `tests/ui/01_uso_depois_do_move.rs` não compila. Para ver o erro:
+
+```sh
+rustc --edition 2024 tests/ui/01_uso_depois_do_move.rs
+```
+
+O erro esperado está em `tests/ui/01_uso_depois_do_move.stderr`:
 
 ```text
 error[E0382]: borrow of moved value: `nome`
+ --> tests/ui/01_uso_depois_do_move.rs:9:38
+  |
+7 |     let nome = String::from("Ana");
+  |         ---- move occurs because `nome` has type `String`, which does not implement the `Copy` trait
+8 |     greet(nome);
+  |           ---- value moved here
+9 |     println!("{nome} tem {} letras", nome.len());
+  |                                      ^^^^ value borrowed here after move
+  |
+note: consider changing this parameter type in function `greet` to borrow instead if owning the value isn't necessary
+ --> tests/ui/01_uso_depois_do_move.rs:2:16
+  |
+2 | fn greet(name: String) {
+  |    -----       ^^^^^^ this parameter takes ownership of the value
+  |    |
+  |    in this function
+help: consider cloning the value if the performance cost is acceptable
+  |
+8 |     greet(nome.clone());
+  |               ++++++++
 ```
+
+Depois dele, o `rustc` imprime o rodapé abaixo e termina com código de saída 1:
+
+```text
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+```
+
+`greet` recebe a `String` por valor, então `nome` muda de dono na chamada e não pode ser usado na linha seguinte.
 
 A versão corrigida passa `&nome`:
 
@@ -51,11 +87,35 @@ Ana tem 3 letras
 
 ### 02: referência viva durante o push (E0502)
 
-O código de `tests/ui/02_push_com_referencia.rs` não compila: `primeiro` ainda é usado depois do `v.push(4)`. O erro esperado está em `tests/ui/02_push_com_referencia.stderr`, com as três marcações (empréstimo imutável, empréstimo mutável e uso posterior):
+O código de `tests/ui/02_push_com_referencia.rs` não compila. Para ver o erro:
+
+```sh
+rustc --edition 2024 tests/ui/02_push_com_referencia.rs
+```
+
+O erro esperado está em `tests/ui/02_push_com_referencia.stderr`, com as três marcações (empréstimo imutável, empréstimo mutável e uso posterior):
 
 ```text
 error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+ --> tests/ui/02_push_com_referencia.rs:5:5
+  |
+4 |     let primeiro = &v[0];
+  |                     - immutable borrow occurs here
+5 |     v.push(4);
+  |     ^^^^^^^^^ mutable borrow occurs here
+6 |     println!("primeiro: {primeiro}");
+  |                          -------- immutable borrow later used here
 ```
+
+Depois dele, o `rustc` imprime o rodapé abaixo e termina com código de saída 1:
+
+```text
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.
+```
+
+`primeiro` é uma referência para dentro de `v` e ainda é usado depois do `v.push(4)`, que pede `v` como mutável.
 
 A versão corrigida copia o valor (`let primeiro = v[0];`):
 
@@ -79,11 +139,35 @@ A saída deve começar com `A variable already borrowed with a certain mutabilit
 
 ### 03: dois `&mut` ao mesmo tempo (E0499)
 
-O código de `tests/ui/03_dois_mut.rs` não compila: `r1` e `r2` são `&mut s` ao mesmo tempo, e `r1` é usado depois de `r2` nascer. O erro esperado está em `tests/ui/03_dois_mut.stderr`:
+O código de `tests/ui/03_dois_mut.rs` não compila. Para ver o erro:
+
+```sh
+rustc --edition 2024 tests/ui/03_dois_mut.rs
+```
+
+O erro esperado está em `tests/ui/03_dois_mut.stderr`:
 
 ```text
 error[E0499]: cannot borrow `s` as mutable more than once at a time
+ --> tests/ui/03_dois_mut.rs:5:14
+  |
+4 |     let r1 = &mut s;
+  |              ------ first mutable borrow occurs here
+5 |     let r2 = &mut s;
+  |              ^^^^^^ second mutable borrow occurs here
+6 |     r1.push_str(", mundo");
+  |     -- first borrow later used here
 ```
+
+Depois dele, o `rustc` imprime o rodapé abaixo e termina com código de saída 1:
+
+```text
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0499`.
+```
+
+`r1` e `r2` são `&mut s` ao mesmo tempo, e `r1` ainda é usado depois que `r2` nasce.
 
 A versão corrigida usa uma `&mut` de cada vez:
 
@@ -114,11 +198,37 @@ v: [1, 2, 3, 4]
 
 ### 05: não vive o suficiente (E0597)
 
-O código de `tests/ui/05_nao_vive_o_suficiente.rs` não compila: `r` aponta para um `x` criado num bloco interno e é usado depois que o bloco termina. O erro esperado está em `tests/ui/05_nao_vive_o_suficiente.stderr`:
+O código de `tests/ui/05_nao_vive_o_suficiente.rs` não compila. Para ver o erro:
+
+```sh
+rustc --edition 2024 tests/ui/05_nao_vive_o_suficiente.rs
+```
+
+O erro esperado está em `tests/ui/05_nao_vive_o_suficiente.stderr`:
 
 ```text
 error[E0597]: `x` does not live long enough
+ --> tests/ui/05_nao_vive_o_suficiente.rs:6:13
+  |
+5 |         let x = 5;
+  |             - binding `x` declared here
+6 |         r = &x;
+  |             ^^ borrowed value does not live long enough
+7 |     }
+  |     - `x` dropped here while still borrowed
+8 |     println!("r: {r}");
+  |                   - borrow later used here
 ```
+
+Depois dele, o `rustc` imprime o rodapé abaixo e termina com código de saída 1:
+
+```text
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0597`.
+```
+
+`x` é liberado no fim do bloco interno, mas `r` ainda aponta para ele depois do bloco.
 
 A versão corrigida declara `x` no escopo de fora:
 
