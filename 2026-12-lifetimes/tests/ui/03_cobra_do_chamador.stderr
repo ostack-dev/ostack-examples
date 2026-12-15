@@ -1,0 +1,11 @@
+error[E0597]: `y` does not live long enough
+  --> tests/ui/03_cobra_do_chamador.rs:11:31
+   |
+10 |         let y = String::from("lifetime");
+   |             - binding `y` declared here
+11 |         resultado = maior(&x, &y);
+   |                               ^^ borrowed value does not live long enough
+12 |     }
+   |     - `y` dropped here while still borrowed
+13 |     println!("a mais longa: {resultado}");
+   |                              --------- borrow later used here
