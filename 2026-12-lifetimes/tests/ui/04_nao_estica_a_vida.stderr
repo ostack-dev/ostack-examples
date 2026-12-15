@@ -1,0 +1,5 @@
+error[E0515]: cannot return reference to local variable `message`
+ --> tests/ui/04_nao_estica_a_vida.rs:4:5
+  |
+4 |     &message
+  |     ^^^^^^^^ returns a reference to data owned by the current function
