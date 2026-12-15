@@ -1,0 +1,3 @@
+Rust é rápido e Rust é seguro.
+O compilador reclama, mas o compilador também ensina.
+Quem lê o erro aprende Rust; quem pula o erro aprende de novo.

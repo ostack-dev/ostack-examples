@@ -1,0 +1,21 @@
+error[E0382]: borrow of moved value: `texto`
+ --> tests/ui/02_uso_depois_do_move.rs:9:38
+  |
+7 |     let texto = String::from("Rust é rápido e Rust é seguro");
+  |         ----- move occurs because `texto` has type `String`, which does not implement the `Copy` trait
+8 |     let total = count_words(texto);
+  |                             ----- value moved here
+9 |     println!("{total} palavras em \"{texto}\"");
+  |                                      ^^^^^ value borrowed here after move
+  |
+note: consider changing this parameter type in function `count_words` to borrow instead if owning the value isn't necessary
+ --> tests/ui/02_uso_depois_do_move.rs:2:22
+  |
+2 | fn count_words(text: String) -> usize {
+  |    -----------       ^^^^^^ this parameter takes ownership of the value
+  |    |
+  |    in this function
+help: consider cloning the value if the performance cost is acceptable
+  |
+8 |     let total = count_words(texto.clone());
+  |                                  ++++++++
