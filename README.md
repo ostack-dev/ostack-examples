@@ -10,6 +10,7 @@ Os vídeos que fazem parte de uma Série ficam no repositório da Série, não a
 
 | Peça | Pasta | Pré-requisitos | Vídeo |
 |---|---|---|---|
+| Nunca mais erre com o borrow checker do Rust | [`2026-12-borrow-checker/`](2026-12-borrow-checker/) | Rust | [YouTube](https://youtu.be/cc7-crIYgwY) |
 
 <!-- Uma linha por peça, acrescentada quando a peça é publicada. Exemplo:
 | Borrow checker para iniciantes | [`2026-12-borrow-checker/`](2026-12-borrow-checker/) | Rust, Docker | [YouTube](https://youtu.be/...) |
