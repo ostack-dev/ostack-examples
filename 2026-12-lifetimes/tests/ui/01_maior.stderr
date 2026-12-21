@@ -1,0 +1,11 @@
+error[E0106]: missing lifetime specifier
+ --> tests/ui/01_maior.rs:2:31
+  |
+2 | fn maior(x: &str, y: &str) -> &str {
+  |             ----     ----     ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `x` or `y`
+help: consider introducing a named lifetime parameter
+  |
+2 | fn maior<'a>(x: &'a str, y: &'a str) -> &'a str {
+  |         ++++     ++          ++          ++

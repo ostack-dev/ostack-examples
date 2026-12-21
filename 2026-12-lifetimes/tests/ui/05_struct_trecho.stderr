@@ -1,0 +1,11 @@
+error[E0106]: missing lifetime specifier
+ --> tests/ui/05_struct_trecho.rs:3:12
+  |
+3 |     texto: &str,
+  |            ^ expected named lifetime parameter
+  |
+help: consider introducing a named lifetime parameter
+  |
+2 ~ struct Trecho<'a> {
+3 ~     texto: &'a str,
+  |
