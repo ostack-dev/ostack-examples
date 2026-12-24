@@ -1,0 +1,3 @@
+# Linhas curtas: o código aparece grande na tela do vídeo.
+max_width = 60
+fn_params_layout = "Vertical"
