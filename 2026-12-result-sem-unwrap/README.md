@@ -23,25 +23,27 @@ cargo test
 ### 01: o `unwrap` entra em pânico
 
 ```sh
-cargo run -q --example 01_unwrap_panico
+cargo run -q --example 01_unwrap
 ```
 
-A saída deve mostrar: a porta válida (`8080`) e, na entrada inválida (`80a`), o programa terminando em pânico, com código de saída 101:
+A saída deve mostrar: a porta válida (`8080`):
 
 ```text
 lida: 8080
-
-thread 'main' (12345) panicked at examples/01_unwrap_panico.rs:7:23:
-called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
-O número depois de `'main'` muda a cada execução.
+Depois, na entrada inválida (`80a`), a mensagem do pânico:
+
+```text
+called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }
+```
+
+O programa termina em pânico, com código de saída 101. Antes da mensagem acima, o Rust imprime a linha `thread 'main' (12345) panicked at examples/01_unwrap.rs:7:23:`, em que o número depois de `'main'` muda a cada execução. No fim, vem a nota ``note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace``.
 
 ### 02: a mesma função com `Result` e `?`
 
 ```sh
-cargo run -q --example 02_result_interrogacao
+cargo run -q --example 02_result
 ```
 
 A saída deve mostrar: as mesmas entradas, agora sem pânico. O programa termina normalmente.

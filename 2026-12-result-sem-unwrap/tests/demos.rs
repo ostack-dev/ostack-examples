@@ -23,8 +23,7 @@ fn text(b: &[u8]) -> String {
 
 #[test]
 fn unwrap_entra_em_panico() {
-    let out =
-        run("01_unwrap_panico");
+    let out = run("01_unwrap");
     assert_eq!(
         out.status.code(),
         Some(101)
@@ -46,9 +45,7 @@ fn unwrap_entra_em_panico() {
 #[test]
 fn interrogacao_devolve_o_erro()
 {
-    let out = run(
-        "02_result_interrogacao",
-    );
+    let out = run("02_result");
     assert!(
         out.status.success()
     );
