@@ -2,6 +2,8 @@
 
 <Uma ou duas frases: o que este código demonstra.> Vídeo: <link, acrescentado na publicação>.
 
+**Flashcards:** o arquivo [`flashcards.txt`](flashcards.txt) traz <N> cartões do vídeo para o Anki: <o que eles cobrem>. Baixe o arquivo e, no Anki do computador, abra Arquivo > Importar. <Remova se a pasta não tem `flashcards.txt`.>
+
 ## Pré-requisitos
 
 - Rust: a versão em `rust-toolchain.toml` é instalada sozinha pelo `rustup`.
