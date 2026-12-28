@@ -21,6 +21,8 @@ As estratégias falam com o cache e o banco pelos traits `Cache` e `Database`.
 | 06 | Write-behind | escrita | `src/write_behind.rs` |
 | 07 | Write-around | escrita | `src/write_around.rs` |
 
+**Flashcards:** o arquivo [`flashcards.txt`](flashcards.txt) traz 8 cartões do vídeo para o Anki: um cenário para cada uma das 6 estratégias que ele mostra, um de cache distribuído e um de eviction. Baixe o arquivo e, no Anki do computador, abra Arquivo > Importar.
+
 ## Pré-requisitos
 
 - Rust: a versão em `rust-toolchain.toml` é instalada sozinha pelo `rustup`.
