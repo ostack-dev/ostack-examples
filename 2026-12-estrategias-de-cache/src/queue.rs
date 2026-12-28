@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem;
 
-use crate::output::event;
+use crate::output::{event, priced};
 use crate::price::Price;
 
 /// Chaves à espera de renovação. Cada chave entra uma vez.
@@ -42,7 +42,7 @@ impl WriteQueue {
         price: Price,
     ) {
         self.prices.insert(key.into(), price);
-        event("fila", "guarda", format!("{key} {price}"));
+        event("fila", "guarda", priced(key, price));
     }
 
     pub fn drain(&mut self) -> BTreeMap<String, Price> {

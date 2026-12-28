@@ -25,6 +25,7 @@ fn main() {
         let price = Price::reais(reais);
         set_price(&cache, &mut queue, KEY, price);
     }
+    report(&cache, &db);
 
     part("A gravação em lote");
     flush(&db, &mut queue);

@@ -28,6 +28,7 @@ fn main() {
     clock.advance(70);
     get_price(&cache, &db, &mut queue, KEY);
     refresh(&cache, &db, &mut queue);
+    report(&cache, &db);
 
     part("A leitura seguinte");
     get_price(&cache, &db, &mut queue, KEY);

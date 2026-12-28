@@ -19,6 +19,7 @@ fn main() {
         let price = Price::reais(reais);
         set_price(&cache, &db, KEY, price);
     }
+    report(&cache, &db);
 
     part("A leitura seguinte");
     get_price(&cache, &db, KEY);

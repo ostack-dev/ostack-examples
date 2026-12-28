@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use crate::output::event;
+use crate::output::{event, priced};
 use crate::price::Price;
 
 pub trait Database {
@@ -67,7 +67,7 @@ impl Database for MemoryDatabase {
     ) -> Option<Price> {
         self.reads.update(|n| n + 1);
         let price = self.peek(key)?;
-        event("banco", "leitura", format!("{key} {price}"));
+        event("banco", "leitura", priced(key, price));
         Some(price)
     }
 
@@ -78,6 +78,6 @@ impl Database for MemoryDatabase {
     ) {
         self.writes.update(|n| n + 1);
         self.prices.borrow_mut().insert(key.into(), price);
-        event("banco", "escrita", format!("{key} {price}"));
+        event("banco", "escrita", priced(key, price));
     }
 }

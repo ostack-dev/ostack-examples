@@ -1,6 +1,6 @@
 # As 7 estratégias de cache
 
-Sete formas de usar um cache na frente do banco, quatro de leitura e três de escrita, cada uma implementada em Rust e rodando no mesmo cenário: ler e mudar o preço do `product:42`. A contagem de leituras e escritas no banco mostra a diferença entre elas. Vídeo: link acrescentado na publicação.
+Sete formas de usar um cache na frente do banco, quatro de leitura e três de escrita, cada uma implementada em Rust e rodando no mesmo cenário: ler e mudar o preço do `produto:42`. A contagem de leituras e escritas no banco mostra a diferença entre elas. Vídeo: link acrescentado na publicação.
 
 **O cache e o banco são em memória.** Não há Redis nem Postgres aqui, para o exemplo rodar em qualquer máquina e ter sempre a mesma saída:
 
@@ -43,7 +43,7 @@ O `cargo test` confere a contagem e os preços finais de cada estratégia (`test
 
 ## Demonstrações
 
-Cada linha da saída é um evento: quem agiu, o que fez e com qual chave e preço. Gravar no cache não gera evento: o valor que ficou nele aparece no fechamento, que traz a contagem do banco desde o começo da demonstração e o preço dos dois lados.
+Cada linha da saída é um evento: quem agiu, o que fez e com qual chave e preço. O fechamento, abaixo da linha tracejada, tem o próprio cabeçalho e traz o preço dos dois lados e as leituras e escritas no banco só daquela parte, ou daquela requisição, quando a parte tem mais de uma.
 
 O comando sem número roda a demonstração inteira, com uma linha em branco entre as partes. Com um número no fim (`-- 2`), só aquela parte é impressa; as outras rodam em silêncio, para o resultado ser o mesmo.
 
@@ -57,7 +57,7 @@ cargo run --example 01_cache_aside
 
 A demonstração tem três partes.
 
-Duas leituras seguidas, uma falta e um acerto, custam uma leitura no banco. A saída deve mostrar:
+Duas requisições seguidas leem o mesmo preço. A primeira é falta: lê o banco e grava no cache. A segunda é acerto e não vai ao banco: 0 leituras. A saída deve mostrar:
 
 ```sh
 cargo run --example 01_cache_aside -- 1
@@ -65,11 +65,24 @@ cargo run --example 01_cache_aside -- 1
 
 ```text
 1. Duas leituras seguidas
-cache   falta   product:42
-banco   leitura product:42 R$ 100,00
-cache   acerto  product:42 R$ 100,00
-banco: 1 leitura, 0 escritas
-cache R$ 100,00 | banco R$ 100,00
+
+  1ª requisição
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 100,00
+  cache    grava    produto:42  R$ 100,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 100,00
+  banco    R$ 100,00  1 leitura, 0 escritas
+
+  2ª requisição
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    acerto   produto:42  R$ 100,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 100,00
+  banco    R$ 100,00  0 leituras, 0 escritas
 ```
 
 Quando o preço muda, a chave sai do cache. A saída deve mostrar:
@@ -80,10 +93,13 @@ cargo run --example 01_cache_aside -- 2
 
 ```text
 2. O preço muda
-banco   escrita product:42 R$ 120,00
-cache   apaga   product:42
-banco: 1 leitura, 1 escrita
-cache vazio | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  banco    escrita  produto:42  R$ 120,00
+  cache    apaga    produto:42
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache        vazio
+  banco    R$ 120,00  0 leituras, 1 escrita
 ```
 
 Por isso a leitura seguinte é uma falta e traz o preço novo. A saída deve mostrar:
@@ -94,10 +110,14 @@ cargo run --example 01_cache_aside -- 3
 
 ```text
 3. A leitura seguinte
-cache   falta   product:42
-banco   leitura product:42 R$ 120,00
-banco: 2 leituras, 1 escrita
-cache R$ 120,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  1 leitura, 0 escritas
 ```
 
 ### 02: Read-through
@@ -110,11 +130,24 @@ cargo run --example 02_read_through
 
 ```text
 1. Duas leituras seguidas
-cache   falta   product:42
-banco   leitura product:42 R$ 100,00
-cache   acerto  product:42 R$ 100,00
-banco: 1 leitura, 0 escritas
-cache R$ 100,00 | banco R$ 100,00
+
+  1ª requisição
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 100,00
+  cache    grava    produto:42  R$ 100,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 100,00
+  banco    R$ 100,00  1 leitura, 0 escritas
+
+  2ª requisição
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    acerto   produto:42  R$ 100,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 100,00
+  banco    R$ 100,00  0 leituras, 0 escritas
 ```
 
 ### 03: Refresh-ahead
@@ -135,14 +168,18 @@ cargo run --example 03_refresh_ahead -- 1
 
 ```text
 1. O cache enche e o preço muda
-cache   falta   product:42
-banco   leitura product:42 R$ 100,00
-banco   escrita product:42 R$ 120,00
-banco: 1 leitura, 1 escrita
-cache R$ 100,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 100,00
+  cache    grava    produto:42  R$ 100,00
+  banco    escrita  produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 100,00
+  banco    R$ 120,00  1 leitura, 1 escrita
 ```
 
-A leitura aos 50 s devolve o preço que está no cache e agenda a renovação. A última linha é a renovação lendo o banco, depois da resposta. A saída deve mostrar:
+A leitura aos 50 s devolve o preço que está no cache e agenda a renovação. Os dois últimos eventos são a renovação, depois da resposta: ela lê o banco e grava o preço novo no cache. A saída deve mostrar:
 
 ```sh
 cargo run --example 03_refresh_ahead -- 2
@@ -150,10 +187,16 @@ cargo run --example 03_refresh_ahead -- 2
 
 ```text
 2. Leitura a 10 s do fim do TTL
-relógio avança  t = 50 s
-cache   acerto  product:42 R$ 100,00
-fila    agenda  product:42
-banco   leitura product:42 R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  relógio  avança   t = 50 s
+  cache    acerto   produto:42  R$ 100,00
+  fila     agenda   produto:42
+  banco    leitura  produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  1 leitura, 0 escritas
 ```
 
 Aos 70 s, o TTL original já teria acabado, mas a leitura é acerto e traz o preço novo. A saída deve mostrar:
@@ -164,10 +207,13 @@ cargo run --example 03_refresh_ahead -- 3
 
 ```text
 3. Depois do TTL original
-relógio avança  t = 70 s
-cache   acerto  product:42 R$ 120,00
-banco: 2 leituras, 1 escrita
-cache R$ 120,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  relógio  avança   t = 70 s
+  cache    acerto   produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  0 leituras, 0 escritas
 ```
 
 O limite: a renovação só acontece se alguém ler a chave perto do fim. Sem leitura ali, ela expira aos 110 s, e a leitura aos 130 s é falta. A saída deve mostrar:
@@ -178,11 +224,15 @@ cargo run --example 03_refresh_ahead -- 4
 
 ```text
 4. Ninguém leu perto do fim
-relógio avança  t = 130 s
-cache   falta   product:42
-banco   leitura product:42 R$ 120,00
-banco: 3 leituras, 1 escrita
-cache R$ 120,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  relógio  avança   t = 130 s
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  1 leitura, 0 escritas
 ```
 
 ### 04: Stale-while-revalidate
@@ -203,14 +253,18 @@ cargo run --example 04_stale_while_revalidate -- 1
 
 ```text
 1. O cache enche e o preço muda
-cache   falta   product:42
-banco   leitura product:42 R$ 100,00
-banco   escrita product:42 R$ 120,00
-banco: 1 leitura, 1 escrita
-cache R$ 100,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 100,00
+  cache    grava    produto:42  R$ 100,00
+  banco    escrita  produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 100,00
+  banco    R$ 120,00  1 leitura, 1 escrita
 ```
 
-A leitura aos 70 s responde com o preço antigo, já vencido, sem esperar o banco. A última linha é a renovação, depois da resposta. A saída deve mostrar:
+A leitura aos 70 s responde com o preço antigo, já vencido, sem esperar o banco. Os dois últimos eventos são a renovação, depois da resposta: ela lê o banco e grava o preço novo no cache. A saída deve mostrar:
 
 ```sh
 cargo run --example 04_stale_while_revalidate -- 2
@@ -218,10 +272,16 @@ cargo run --example 04_stale_while_revalidate -- 2
 
 ```text
 2. Leitura 10 s depois do frescor
-relógio avança  t = 70 s
-cache   acerto  product:42 R$ 100,00
-fila    agenda  product:42
-banco   leitura product:42 R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  relógio  avança   t = 70 s
+  cache    acerto   produto:42  R$ 100,00
+  fila     agenda   produto:42
+  banco    leitura  produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  1 leitura, 0 escritas
 ```
 
 A leitura seguinte já traz o preço novo. A saída deve mostrar:
@@ -232,9 +292,12 @@ cargo run --example 04_stale_while_revalidate -- 3
 
 ```text
 3. A leitura seguinte
-cache   acerto  product:42 R$ 120,00
-banco: 2 leituras, 1 escrita
-cache R$ 120,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    acerto   produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  0 leituras, 0 escritas
 ```
 
 A renovação aos 70 s vale até os 160 s. Aos 170 s, a janela inteira passou, e a leitura espera o banco. A saída deve mostrar:
@@ -245,11 +308,15 @@ cargo run --example 04_stale_while_revalidate -- 4
 
 ```text
 4. Passou a janela inteira
-relógio avança  t = 170 s
-cache   falta   product:42
-banco   leitura product:42 R$ 120,00
-banco: 3 leituras, 1 escrita
-cache R$ 120,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  relógio  avança   t = 170 s
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  1 leitura, 0 escritas
 ```
 
 ### 05: Write-through
@@ -270,11 +337,21 @@ cargo run --example 05_write_through -- 1
 
 ```text
 1. Cinco mudanças de preço
-banco   escrita product:42 R$ 110,00
-banco   escrita product:42 R$ 120,00
-banco   escrita product:42 R$ 130,00
-banco   escrita product:42 R$ 140,00
-banco   escrita product:42 R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  banco    escrita  produto:42  R$ 110,00
+  cache    grava    produto:42  R$ 110,00
+  banco    escrita  produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 120,00
+  banco    escrita  produto:42  R$ 130,00
+  cache    grava    produto:42  R$ 130,00
+  banco    escrita  produto:42  R$ 140,00
+  cache    grava    produto:42  R$ 140,00
+  banco    escrita  produto:42  R$ 150,00
+  cache    grava    produto:42  R$ 150,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 150,00
+  banco    R$ 150,00  0 leituras, 5 escritas
 ```
 
 A leitura seguinte é acerto, com o último preço, e não vai ao banco. A saída deve mostrar:
@@ -285,9 +362,12 @@ cargo run --example 05_write_through -- 2
 
 ```text
 2. A leitura seguinte
-cache   acerto  product:42 R$ 150,00
-banco: 0 leituras, 5 escritas
-cache R$ 150,00 | banco R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    acerto   produto:42  R$ 150,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 150,00
+  banco    R$ 150,00  0 leituras, 0 escritas
 ```
 
 ### 06: Write-behind
@@ -308,11 +388,21 @@ cargo run --example 06_write_behind -- 1
 
 ```text
 1. Cinco mudanças de preço
-fila    guarda  product:42 R$ 110,00
-fila    guarda  product:42 R$ 120,00
-fila    guarda  product:42 R$ 130,00
-fila    guarda  product:42 R$ 140,00
-fila    guarda  product:42 R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    grava    produto:42  R$ 110,00
+  fila     guarda   produto:42  R$ 110,00
+  cache    grava    produto:42  R$ 120,00
+  fila     guarda   produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 130,00
+  fila     guarda   produto:42  R$ 130,00
+  cache    grava    produto:42  R$ 140,00
+  fila     guarda   produto:42  R$ 140,00
+  cache    grava    produto:42  R$ 150,00
+  fila     guarda   produto:42  R$ 150,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 150,00
+  banco    R$ 100,00  0 leituras, 0 escritas
 ```
 
 O lote grava uma vez só. A saída deve mostrar:
@@ -323,9 +413,12 @@ cargo run --example 06_write_behind -- 2
 
 ```text
 2. A gravação em lote
-banco   escrita product:42 R$ 150,00
-banco: 0 leituras, 1 escrita
-cache R$ 150,00 | banco R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  banco    escrita  produto:42  R$ 150,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 150,00
+  banco    R$ 150,00  0 leituras, 1 escrita
 ```
 
 O preço muda para R$ 80,00, e o processo cai antes do lote. A fila some com o processo, e o banco fica com o preço antigo. O cache continua de pé, como um Redis num servidor à parte. A saída deve mostrar:
@@ -336,10 +429,14 @@ cargo run --example 06_write_behind -- 3
 
 ```text
 3. O processo cai antes do lote
-fila    guarda  product:42 R$ 80,00
-app     cai     a fila se perde
-banco: 0 leituras, 1 escrita
-cache R$ 80,00 | banco R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  cache    grava    produto:42   R$ 80,00
+  fila     guarda   produto:42   R$ 80,00
+  app      cai      a fila se perde
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache     R$ 80,00
+  banco    R$ 150,00  0 leituras, 0 escritas
 ```
 
 Quando o TTL vence, o único lugar com o preço de R$ 80,00 some também. A saída deve mostrar:
@@ -350,11 +447,15 @@ cargo run --example 06_write_behind -- 4
 
 ```text
 4. Depois do TTL, o preço some
-relógio avança  t = 60 s
-cache   falta   product:42
-banco   leitura product:42 R$ 150,00
-banco: 1 leitura, 1 escrita
-cache R$ 150,00 | banco R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  relógio  avança   t = 60 s
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 150,00
+  cache    grava    produto:42  R$ 150,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 150,00
+  banco    R$ 150,00  1 leitura, 0 escritas
 ```
 
 ### 07: Write-around
@@ -375,11 +476,15 @@ cargo run --example 07_write_around -- 1
 
 ```text
 1. Escrita com a chave fora do cache
-banco   escrita product:42 R$ 120,00
-cache   falta   product:42
-banco   leitura product:42 R$ 120,00
-banco: 1 leitura, 1 escrita
-cache R$ 120,00 | banco R$ 120,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  banco    escrita  produto:42  R$ 120,00
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 120,00
+  cache    grava    produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 120,00  1 leitura, 1 escrita
 ```
 
 Com a chave já no cache, a leitura devolve o preço antigo, de R$ 120,00. A saída deve mostrar:
@@ -390,10 +495,13 @@ cargo run --example 07_write_around -- 2
 
 ```text
 2. Escrita com a chave no cache
-banco   escrita product:42 R$ 150,00
-cache   acerto  product:42 R$ 120,00
-banco: 1 leitura, 2 escritas
-cache R$ 120,00 | banco R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  banco    escrita  produto:42  R$ 150,00
+  cache    acerto   produto:42  R$ 120,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 120,00
+  banco    R$ 150,00  0 leituras, 1 escrita
 ```
 
 Só depois do TTL, de 60 s, a leitura volta ao banco. A saída deve mostrar:
@@ -404,11 +512,15 @@ cargo run --example 07_write_around -- 3
 
 ```text
 3. Depois do TTL
-relógio avança  t = 60 s
-cache   falta   product:42
-banco   leitura product:42 R$ 150,00
-banco: 2 leituras, 2 escritas
-cache R$ 150,00 | banco R$ 150,00
+  QUEM     AÇÃO     CHAVE           PREÇO
+  relógio  avança   t = 60 s
+  cache    falta    produto:42
+  banco    leitura  produto:42  R$ 150,00
+  cache    grava    produto:42  R$ 150,00
+  ---------------------------------------
+  ONDE         PREÇO  ACESSOS AO BANCO
+  cache    R$ 150,00
+  banco    R$ 150,00  1 leitura, 0 escritas
 ```
 
 ## Derrubar

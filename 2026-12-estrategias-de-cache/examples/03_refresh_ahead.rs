@@ -28,6 +28,7 @@ fn main() {
     clock.advance(50);
     get_price(&cache, &db, &mut queue, KEY);
     refresh(&cache, &db, &mut queue);
+    report(&cache, &db);
 
     part("Depois do TTL original");
     clock.advance(20);

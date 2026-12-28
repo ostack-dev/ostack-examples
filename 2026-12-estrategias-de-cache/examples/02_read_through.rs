@@ -4,7 +4,9 @@
 use estrategias_de_cache::cache::MemoryCache;
 use estrategias_de_cache::clock::Clock;
 use estrategias_de_cache::database::MemoryDatabase;
-use estrategias_de_cache::output::{KEY, part, report};
+use estrategias_de_cache::output::{
+    KEY, part, report, request,
+};
 use estrategias_de_cache::price::Price;
 use estrategias_de_cache::read_through::ReadThrough;
 
@@ -20,7 +22,10 @@ fn main() {
     let prices = ReadThrough::new(&cache, &db);
 
     part("Duas leituras seguidas");
+    request(1);
     show_product(&prices);
+    report(&cache, &db);
+    request(2);
     show_product(&prices);
     report(&cache, &db);
 }

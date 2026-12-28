@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 use crate::clock::Clock;
-use crate::output::event;
+use crate::output::{event, priced};
 use crate::price::Price;
 
 pub trait Cache {
@@ -70,11 +70,9 @@ impl Cache for MemoryCache<'_> {
     ) -> Option<Price> {
         let price = self.peek(key);
         match price {
-            Some(price) => event(
-                "cache",
-                "acerto",
-                format!("{key} {price}"),
-            ),
+            Some(price) => {
+                event("cache", "acerto", priced(key, price))
+            }
             None => event("cache", "falta", key),
         }
         price
@@ -89,6 +87,7 @@ impl Cache for MemoryCache<'_> {
         let expires_at = self.clock.now() + ttl;
         let entry = Entry { price, expires_at };
         self.entries.borrow_mut().insert(key.into(), entry);
+        event("cache", "grava", priced(key, price));
     }
 
     fn del(

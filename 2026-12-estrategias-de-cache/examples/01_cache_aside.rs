@@ -7,7 +7,9 @@ use estrategias_de_cache::cache_aside::{
 };
 use estrategias_de_cache::clock::Clock;
 use estrategias_de_cache::database::MemoryDatabase;
-use estrategias_de_cache::output::{KEY, part, report};
+use estrategias_de_cache::output::{
+    KEY, part, report, request,
+};
 use estrategias_de_cache::price::Price;
 
 fn main() {
@@ -16,7 +18,10 @@ fn main() {
     let db = MemoryDatabase::seeded(KEY, Price::reais(100));
 
     part("Duas leituras seguidas");
+    request(1);
     get_price(&cache, &db, KEY);
+    report(&cache, &db);
+    request(2);
     get_price(&cache, &db, KEY);
     report(&cache, &db);
 
