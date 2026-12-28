@@ -2,6 +2,8 @@
 
 Os quatro erros do borrow checker que todo iniciante encontra (E0382, E0502, E0499 e E0597), cada um com o código que não compila e a versão corrigida, e uma Demonstração de que o empréstimo acaba no último uso. Vídeo: o link entra na publicação.
 
+**Flashcards:** o arquivo [`flashcards.txt`](flashcards.txt) traz 5 cartões do vídeo para o Anki: a correção de cada um dos quatro erros e a escolha entre `clone` e referência. Baixe o arquivo e, no Anki do computador, abra Arquivo > Importar.
+
 ## Pré-requisitos
 
 - Rust: a versão em `rust-toolchain.toml` (1.100.1, com `rustfmt` e `clippy`) é instalada sozinha pelo `rustup`.
