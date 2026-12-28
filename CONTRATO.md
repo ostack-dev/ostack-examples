@@ -22,7 +22,7 @@ Todo comando fica num bloco de código. Uma seção que não se aplica continua 
 
 ## Flashcards
 
-A pasta de um vídeo longo pode trazer um `flashcards.txt`, com os cartões do vídeo para importar no Anki. Ele é opcional e entra depois do código, sem mover a tag da peça.
+A pasta de um Long-Form pode trazer um `flashcards.txt`, com os cartões do vídeo para importar no Anki. Ele é opcional e entra depois do código, sem mover a tag da peça.
 
 - O arquivo é gerado e revisado fora deste repositório. Não o edite aqui: uma correção chega num PR com o arquivo novo.
 - Quando ele existe, a abertura do `README.md` da pasta termina com a nota **Flashcards** do [modelo](_modelo/README.md): quantos cartões são, o que eles cobrem e como importar.
