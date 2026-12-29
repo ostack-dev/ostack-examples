@@ -1,0 +1,13 @@
+[package]
+name = "tarefas"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+
+# Faz o `cargo test` rodar o teste que está dentro da Demonstração 6.
+[[example]]
+name = "06_teste"
+test = true
