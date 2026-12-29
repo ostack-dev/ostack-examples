@@ -125,6 +125,22 @@ Prioridade: alta
 Concluída: sim
 ```
 
+Por enquanto a prioridade é uma `String`, então qualquer texto passa:
+
+```sh
+cargo run -q --example 02_opcoes_e_flags -- "Comprar café" -p urgente
+```
+
+A saída deve mostrar:
+
+```text
+Nova tarefa: Comprar café
+Prioridade: urgente
+Concluída: não
+```
+
+A Demonstração 03 resolve isso.
+
 ### 03: valores validados
 
 Um valor aceito:
@@ -214,6 +230,18 @@ A saída deve mostrar:
 ```text
 1 [x] Comprar café (media)
 2 [ ] Estudar Rust (alta)
+```
+
+Um id que não existe (o comando termina com código 1):
+
+```sh
+cargo run -q --example 04_subcomandos -- done 99
+```
+
+A saída deve mostrar:
+
+```text
+Não achei.
 ```
 
 ### 05: a ajuda gerada

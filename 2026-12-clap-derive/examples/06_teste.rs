@@ -1,12 +1,19 @@
 // Um teste com `debug_assert` pega erros de configuração do clap.
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{
+    Parser, Subcommand,
+    ValueEnum,
+};
 use std::fs;
 
-const FILE: &str = "tarefas.txt";
+const FILE: &str =
+    "tarefas.txt";
 
 /// Lista de tarefas no terminal
 #[derive(Parser)]
-#[command(bin_name = "tarefas", version)]
+#[command(
+    bin_name = "tarefas",
+    version
+)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -20,7 +27,12 @@ enum Command {
         title: String,
 
         /// Importância da tarefa
-        #[arg(short, long, value_enum, default_value_t)]
+        #[arg(
+            short,
+            long,
+            value_enum,
+            default_value_t
+        )]
         priority: Priority,
     },
     /// Lista todas as tarefas
@@ -32,7 +44,12 @@ enum Command {
     },
 }
 
-#[derive(Clone, Copy, Default, ValueEnum)]
+#[derive(
+    Clone,
+    Copy,
+    Default,
+    ValueEnum,
+)]
 enum Priority {
     #[value(name = "baixa")]
     Low,
@@ -44,7 +61,9 @@ enum Priority {
 }
 
 impl Priority {
-    fn label(self) -> &'static str {
+    fn label(
+        self,
+    ) -> &'static str {
         use Priority::*;
         match self {
             Low => "baixa",
@@ -58,23 +77,37 @@ fn main() {
     let cli = Cli::parse();
 
     match cli.command {
-        Command::Add { title, priority } => add(title, priority),
+        Command::Add {
+            title,
+            priority,
+        } => {
+            add(title, priority)
+        }
         Command::List => list(),
-        Command::Done { id } => done(id),
+        Command::Done {
+            id,
+        } => done(id),
     }
 }
 
-fn add(title: String, priority: Priority) {
+fn add(
+    title: String,
+    priority: Priority,
+) {
     let mut tasks = load();
     let p = priority.label();
-    let task = format!("[ ] {title} ({p})");
+    let task = format!(
+        "[ ] {title} ({p})"
+    );
     tasks.push(task);
     save(&tasks);
     println!("Adicionada!");
 }
 
 fn list() {
-    for (id, task) in (1..).zip(load()) {
+    for (id, task) in
+        (1..).zip(load())
+    {
         println!("{id} {task}");
     }
 }
@@ -83,11 +116,15 @@ fn done(id: usize) {
     let mut tasks = load();
     // O id começa em 1.
     let i = id.wrapping_sub(1);
-    let Some(task) = tasks.get_mut(i) else {
+    let Some(task) =
+        tasks.get_mut(i)
+    else {
         eprintln!("Não achei.");
-        return;
+        std::process::exit(1);
     };
-    *task = task.replacen("[ ]", "[x]", 1);
+    *task = task.replacen(
+        "[ ]", "[x]", 1,
+    );
     save(&tasks);
     println!("Concluída!");
 }
@@ -103,7 +140,8 @@ fn load() -> Vec<String> {
 
 fn save(tasks: &[String]) {
     let text = tasks.join("\n");
-    fs::write(FILE, text).expect("não salvou");
+    fs::write(FILE, text)
+        .expect("não salvou");
 }
 
 #[cfg(test)]
@@ -113,6 +151,7 @@ mod tests {
 
     #[test]
     fn cli_is_valid() {
-        Cli::command().debug_assert();
+        Cli::command()
+            .debug_assert();
     }
 }

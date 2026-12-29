@@ -15,8 +15,20 @@ struct Cli {
 
 fn main() {
     let cli = Cli::parse();
-    let done = if cli.done { "sim" } else { "não" };
-    println!("Nova tarefa: {}", cli.title);
-    println!("Prioridade: {}", cli.priority);
-    println!("Concluída: {done}");
+    let done = if cli.done {
+        "sim"
+    } else {
+        "não"
+    };
+    println!(
+        "Nova tarefa: {}",
+        cli.title
+    );
+    println!(
+        "Prioridade: {}",
+        cli.priority
+    );
+    println!(
+        "Concluída: {done}"
+    );
 }

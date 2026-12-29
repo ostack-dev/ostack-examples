@@ -8,5 +8,7 @@ struct Cli {}
 
 fn main() {
     Cli::parse();
-    println!("Siga as Demonstrações do README.md.");
+    println!(
+        "Siga as Demonstrações do README.md."
+    );
 }

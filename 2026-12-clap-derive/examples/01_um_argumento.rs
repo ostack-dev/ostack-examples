@@ -1,4 +1,5 @@
-// Um campo `String` vira um argumento obrigatório.
+// Um campo `String` vira um
+// argumento obrigatório.
 use clap::Parser;
 
 #[derive(Parser)]
@@ -9,5 +10,8 @@ struct Cli {
 
 fn main() {
     let cli = Cli::parse();
-    println!("Nova tarefa: {}", cli.title);
+    println!(
+        "Nova tarefa: {}",
+        cli.title
+    );
 }

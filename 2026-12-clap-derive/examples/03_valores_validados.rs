@@ -1,4 +1,6 @@
-// A prioridade vira um `ValueEnum`: só entram os valores da lista.
+// A prioridade vira um
+// `ValueEnum`: só entram os
+// valores da lista.
 use clap::{Parser, ValueEnum};
 
 #[derive(Parser)]
@@ -6,14 +8,24 @@ use clap::{Parser, ValueEnum};
 struct Cli {
     title: String,
 
-    #[arg(short, long, value_enum, default_value_t)]
+    #[arg(
+        short,
+        long,
+        value_enum,
+        default_value_t
+    )]
     priority: Priority,
 
     #[arg(short, long)]
     done: bool,
 }
 
-#[derive(Clone, Copy, Default, ValueEnum)]
+#[derive(
+    Clone,
+    Copy,
+    Default,
+    ValueEnum,
+)]
 enum Priority {
     #[value(name = "baixa")]
     Low,
@@ -25,19 +37,34 @@ enum Priority {
 }
 
 impl Priority {
-    fn label(self) -> &'static str {
+    fn label(
+        self,
+    ) -> &'static str {
+        use Priority::*;
         match self {
-            Priority::Low => "baixa",
-            Priority::Medium => "media",
-            Priority::High => "alta",
+            Low => "baixa",
+            Medium => "media",
+            High => "alta",
         }
     }
 }
 
 fn main() {
     let cli = Cli::parse();
-    let done = if cli.done { "sim" } else { "não" };
-    println!("Nova tarefa: {}", cli.title);
-    println!("Prioridade: {}", cli.priority.label());
-    println!("Concluída: {done}");
+    let done = if cli.done {
+        "sim"
+    } else {
+        "não"
+    };
+    println!(
+        "Nova tarefa: {}",
+        cli.title
+    );
+    println!(
+        "Prioridade: {}",
+        cli.priority.label()
+    );
+    println!(
+        "Concluída: {done}"
+    );
 }

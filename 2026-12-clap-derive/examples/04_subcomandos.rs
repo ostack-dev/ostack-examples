@@ -1,12 +1,11 @@
 // Três subcomandos num enum:
 // add, list e done.
-// `rustfmt::skip` mantém as
-// linhas curtas para o vídeo.
-use clap::ValueEnum;
-use clap::{Parser, Subcommand};
+use clap::{
+    Parser, Subcommand,
+    ValueEnum,
+};
 use std::fs;
 
-#[rustfmt::skip]
 const FILE: &str =
     "tarefas.txt";
 
@@ -22,9 +21,12 @@ enum Command {
     Add {
         title: String,
 
-        #[arg(short, long)]
-        #[arg(value_enum)]
-        #[arg(default_value_t)]
+        #[arg(
+            short,
+            long,
+            value_enum,
+            default_value_t
+        )]
         priority: Priority,
     },
     List,
@@ -33,9 +35,12 @@ enum Command {
     },
 }
 
-#[rustfmt::skip]
-#[derive(Clone, Copy)]
-#[derive(Default, ValueEnum)]
+#[derive(
+    Clone,
+    Copy,
+    Default,
+    ValueEnum,
+)]
 enum Priority {
     #[value(name = "baixa")]
     Low,
@@ -46,7 +51,6 @@ enum Priority {
     High,
 }
 
-#[rustfmt::skip]
 impl Priority {
     fn label(
         self,
@@ -60,7 +64,6 @@ impl Priority {
     }
 }
 
-#[rustfmt::skip]
 fn main() {
     let cli = Cli::parse();
 
@@ -78,7 +81,6 @@ fn main() {
     }
 }
 
-#[rustfmt::skip]
 fn add(
     title: String,
     priority: Priority,
@@ -93,7 +95,6 @@ fn add(
     println!("Adicionada!");
 }
 
-#[rustfmt::skip]
 fn list() {
     for (id, task) in
         (1..).zip(load())
@@ -102,7 +103,6 @@ fn list() {
     }
 }
 
-#[rustfmt::skip]
 fn done(id: usize) {
     let mut tasks = load();
     // O id começa em 1.
@@ -111,7 +111,7 @@ fn done(id: usize) {
         tasks.get_mut(i)
     else {
         eprintln!("Não achei.");
-        return;
+        std::process::exit(1);
     };
     *task = task.replacen(
         "[ ]", "[x]", 1,
@@ -121,7 +121,6 @@ fn done(id: usize) {
 }
 
 // Uma tarefa por linha.
-#[rustfmt::skip]
 fn load() -> Vec<String> {
     fs::read_to_string(FILE)
         .unwrap_or_default()
@@ -130,7 +129,6 @@ fn load() -> Vec<String> {
         .collect()
 }
 
-#[rustfmt::skip]
 fn save(tasks: &[String]) {
     let text = tasks.join("\n");
     fs::write(FILE, text)
